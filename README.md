@@ -1,9 +1,39 @@
 # green_spaces_community_severance
 Code repository for the project Community Severance and Green Space Accessibility in New York City and Los Angeles
 
-note: please run init_directory_structure.R first to create folders. Also run this script before doing anything else, currently done via source(paste0(project.folder,'init_directory_structure.R'), to ensure that the folder locations are known in each script
+All analysis code is in `code_github/`; see `code_github/README.md` for its structure.
+
+## How to run
+
+### 1. Set up
+
+- Install R (>= 4.2). Open `green_spaces_community_severance.Rproj`, or start R in the repository root: every script finds the root with `here::here()` and uses paths relative to it.
+- Each script first sources `code_github/init_directory_structure.R`, which defines the folder paths and creates `data/` and `output/` if missing, and then `code_github/functions/script_initiate.R`, which loads the packages (`code_github/packages/packages_to_load.R` installs any missing package from CRAN) and the shared functions.
+- Place the input data under `data/raw/` as listed in the Data section below. Data are not included in this repository. The neighboring-home visits steps (5b, 6, 7 and their revision reruns) need the restricted Advan files and cannot be run without them.
+
+### 2. Original pipeline
+
+Run the scripts from the repository root in step order, for example `Rscript code_github/01_prep_ses.R`:
+
+1. Data preparation: `01_prep_ses.R`, `02_prep_csi.R`, `03_prep_greenspace.R`, `04_prep_building_density.R`.
+2. Linear models: `05_models_linear.R`.
+3. Neighboring-home visits: `05b_prep_cbg_nh_combined.R`, then `06_07_run_neighbor_visits_workflow.R` (runs Steps 6 and 7).
+4. Figures: `07b` to `07e`.
+5. Tables and extracted numbers: `08b1` before `08b2`, `08c` before `08c2`, `08d` before `08k`, the three `08h` scripts before `08j`; the other `08*` scripts in any order.
+
+Outputs are written to `data/generated/` and `output/`.
+
+### 3. First revision
+
+The revision scripts read the Step 1-5 files in `data/generated/` and write only to `data/generated/revision1/` and `output/revision1/`.
+
+1. Neighboring-home visits inputs, run once against the raw Advan files. `R1_27a`, `R1_28a` and `R1_29b` run on a computing cluster (`<user>` in their paths stands for the cluster account; the run commands are at the top of each script); `R1_28b` and `R1_29a` run locally. Order: `R1_27a` and `R1_28a`, then `R1_28b`, then `R1_29a`, then `R1_29b`. Copy the cluster outputs to `data/generated/revision1/`.
+2. Everything else: `sh code_github/revision1/run_all.sh` from the repository root. It stops at the first failing script.
+3. Optional input locations, if the files are not in the default `data/raw/` folders: `R1_BUILDINGS_DIR` (building rasters), `R1_CITY_BOUNDARIES` (`CityBoundaries.shp`), `R1_PADUS_AR` (`padus_ar.shp`), `R1_NDVI_RAW` (NDVI csv), `R1_NEIGH_LA` and `R1_NEIGH_NYC` (neighborhood shapefiles). For example, `R1_PADUS_AR=/path/to/padus_ar.shp sh code_github/revision1/run_all.sh`.
 
 ## Code and data generated (file name - short description)
+
+Script names below refer to files in `code_github/`.
 
 Scripts are labeled with their pipeline step, in run order. Steps with a letter suffix
 (5b, 7b-7e, 8a-8k) run in parallel branches off the numbered step they extend, not strictly
@@ -44,7 +74,7 @@ Step 6. 06_prep_neighbor_visits_annual_average.R - aggregates NH visits to tract
 
 Step 5. 05_models_linear.R - NDVI (Gaussian GAM) and proximity (Gamma GAM) models
 
-- data_models.rds - base modeling dataset (N=3,312 tracts; NYC=2,164, LA=1,148)
+- data_models.rds - base modeling dataset (N=3,295 tracts; NYC=2,163, LA=1,132; output/revision1/R1_01_dataset_sizes.csv)
 - ndvi_model_objects_city_adjusted_linear.rds, ndvi_model_objects_city_crude_linear.rds
 - greenspace_model_objects_city_adjusted_linear.rds, greenspace_model_objects_city_crude_linear.rds
 
@@ -135,6 +165,10 @@ Pre-processed ACS estimates table - data/raw/acs/acs_dt.rds - community_severanc
 
 EPA Smart Location Database - SmartLocationDatabase.gdb - https://www.epa.gov/smartgrowth/smart-location-mapping#SLD
 
+SCAG 2019 Annual Land Use (LA parcels; data/raw/land_use/) - SCAG_ALU_2019 - https://rdp.scag.ca.gov/mapping/rest/services/Housing/2019_Annual_Land_Use/MapServer/0
+
+NYC DCP PLUTO 19v2 (tax lots; data/raw/land_use/) - NYC_PLUTO_19v2 - https://www.nyc.gov/site/planning/data-maps/open-data/bytes-archive.page
+
 NYC UHF42 neighborhood boundaries - UHF_42_DOHMH_2009.shp - https://www1.nyc.gov/site/doh/data/data-sets/maps-gis-data-files-for-download.page
 
 LA Community Plan Area boundaries - Community_Plan_Areas.shp - https://geohub.lacity.org/datasets/85f6c625014a40ad9dfcfdaf9f751aae_0/explore
@@ -165,7 +199,7 @@ Advan Research Neighboring Home visits - 2019 full-year CBG files (NYC + LA) - a
 
 ## Software
 
-R (≥ 4.2). Package dependencies are loaded via `code/packages/packages_to_load.R`. Key packages: `mgcv`, `sf`, `tigris`, `tidycensus`, `tmap`, `data.table`.
+R (≥ 4.2). Package dependencies are loaded via `code_github/packages/packages_to_load.R`. Key packages: `mgcv`, `sf`, `tigris`, `tidycensus`, `tmap`, `data.table`.
 
 ## Reference
 
