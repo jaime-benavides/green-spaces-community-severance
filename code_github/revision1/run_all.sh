@@ -10,6 +10,8 @@
 # R1_34 needs NDVI_US_MajorCities_Tracts_2000_2010_2019.csv in data/raw/green_infrastructure/ or R1_NDVI_RAW set.
 # R1_13 needs the 05 neighbourhood shapefiles in data/raw/demography/ or R1_NEIGH_LA and R1_NEIGH_NYC set.
 set -e
+# R1_31 (freshness audit) checks files against the start time of this run.
+export R1_RUN_START="${R1_RUN_START:-$(date '+%Y-%m-%d %H:%M:%S')}"
 for s in R1_rerun_03_green_space_distributions \
          R1_rerun_04_prep_building_density \
          R1_rerun_05_models_linear \
@@ -38,7 +40,9 @@ for s in R1_rerun_03_green_space_distributions \
          R1_01_sample_flow_audit R1_03_smooth_stats_linearity \
          R1_05_ice_interaction R1_06_distance_zero_sensitivity \
          R1_07_nh_zero_check R1_08_park_share_diagnostic R1_09_csi_loadings R1_10_dag_adjustment_sets \
-         R1_11_building_density_zero_diagnostic R1_22_distance_zero_audit R1_25_nh_distribution_diagnostics R1_02_full_range_influence R1_12_r314_sample_reconciliation R1_13_r314_tract_provenance R1_14_r410_outlier_counts R1_15_r13_nh_eligibility_ice R1_16_r35_park_presence R1_17_r42_exposure_assignment R1_18_r39_influence R1_20_r37_spline_diagnostics R1_21_ice_effect_modification R1_29g_nh_population_offset_bg2010 R1_29h_nh_origin_decomposition R1_30_spatial_basis_check R1_24_csi_quartile_consistency R1_34_table_r6_sample_selection; do
+         R1_11_building_density_zero_diagnostic R1_22_distance_zero_audit R1_25_nh_distribution_diagnostics R1_02_full_range_influence R1_12_r314_sample_reconciliation R1_13_r314_tract_provenance R1_14_r410_outlier_counts R1_15_r13_nh_eligibility_ice R1_16_r35_park_presence R1_17_r42_exposure_assignment R1_18_r39_influence R1_20_r37_spline_diagnostics R1_21_ice_effect_modification R1_29g_nh_population_offset_bg2010 R1_29h_nh_origin_decomposition R1_29f_nh_audit R1_30_spatial_basis_check R1_24_csi_quartile_consistency R1_34_table_r6_sample_selection R1_31_freshness_audit R1_32_output_inventory R1_33_evidence_package R1_26_letter_audit_check; do
+  # Local audit scripts (not included in the public repository) are skipped when absent.
+  case $s in R1_26_*|R1_29f_*|R1_31_*|R1_32_*|R1_33_*) [ -f code_github/revision1/$s.R ] || continue ;; esac
   echo "==== $s"
   Rscript code_github/revision1/$s.R || { echo "FAILED: $s"; exit 1; }
 done
