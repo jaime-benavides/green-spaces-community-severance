@@ -107,3 +107,41 @@ write_csv(results_all,
                  "numeric_results_ice_effect_modification_difference_contrasts.csv"))
 
 message("Saved: output/revision1/numeric_results_ice_effect_modification_difference_contrasts.csv")
+
+# Supplementary table (LaTeX): stratum contrasts and Q5-vs-Q1 contrasts from results_all
+stopifnot(nrow(results_all) == 6)
+fmt_n  <- function(x) formatC(x, format = "d", big.mark = ",")
+fmt_e  <- function(x, d) sub("^-", "$-$", sprintf(paste0("%.", d, "f"), x))
+fmt_ci <- function(e, lo, hi, d) paste0(fmt_e(e, d), " (", fmt_e(lo, d), ", ", fmt_e(hi, d), ")")
+out_lab <- c(neighbor_visit_count_annual_avg = "Neighboring-home visits (RR)",
+             NDVI = "NDVI (difference)",
+             closest_greenspace = "Distance to nearest green space (ratio)")
+tab_rows <- unlist(lapply(seq_len(nrow(results_all)), function(i) {
+  r <- results_all[i, ]
+  d <- if (r$outcome == "NDVI") 3 else 2
+  head_row <- if (i == match(r$outcome, results_all$outcome))
+    paste0("\\multicolumn{5}{@{}l}{\\textit{", out_lab[[r$outcome]], "}} \\\\") else character(0)
+  c(head_row,
+    paste0(r$city, " & ", fmt_n(r$n_q1), " / ", fmt_n(r$n_q5), " & ",
+           fmt_ci(r$contrast_q1, r$contrast_q1_ci_low_95, r$contrast_q1_ci_high_95, d), " & ",
+           fmt_ci(r$contrast_q5, r$contrast_q5_ci_low_95, r$contrast_q5_ci_high_95, d), " & ",
+           fmt_ci(r$q5_vs_q1, r$ci_low_95, r$ci_high_95, d), " \\\\"))
+}))
+tex <- c(
+  "\\begin{tableorg}[h]", "\\centering",
+  paste0("\\caption{Associations between the Community Severance Index (CSI) and green space accessibility in census tracts ",
+         "in the lowest (Q1, most economically deprived) and highest (Q5, most economically advantaged) quintiles of the ",
+         "Index of Concentration at the Extremes (ICE), and Q5-versus-Q1 contrasts, Los Angeles (LA) and New York City (NYC), 2019.",
+         "\\label{tab:supp_ice_q1_q5}}"),
+  "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
+  "\\begin{tabular}{@{}lrrrr@{}}", "\\toprule",
+  "City & $n$ (Q1 / Q5) & Q1 (95\\% CI) & Q5 (95\\% CI) & Q5 versus Q1 (95\\% CI) \\\\",
+  "\\midrule", tab_rows, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{0.5em}",
+  paste0("{\\footnotesize Note: Estimates compare model predictions at the 75th and 25th percentiles of CSI from the ",
+         "city's primary outcome-specific model, applied to both strata. Models were fitted separately in each stratum, ",
+         "with the covariates and neighborhood random intercepts of the primary models. Q5 versus Q1 is the ratio of ",
+         "the stratum ratios (neighboring-home visits and distance) or the difference of the stratum differences (NDVI), ",
+         "with 95\\% CIs from the delta method assuming independent strata.}"),
+  "\\end{tableorg}")
+writeLines(tex, paste0(output.folder, "supp_table_ice_q1_q5.tex"))
+message("Saved: output/revision1/supp_table_ice_q1_q5.tex")

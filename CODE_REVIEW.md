@@ -1351,7 +1351,7 @@ source("code_github/revision1/R1_rerun_06_prep_neighbor_visits_annual_average.R"
 | `R1_rerun_08g_generate_nh_distribution_figure.R` | 8g | — |
 | `R1_rerun_08h_extract_ice_{ndvi,distance,nh}_quartile_contrasts.R` | 8h | N, quartiles and covariate means from the saved ICE Q1/Q5 models' own rows; NH contrast column `rr` |
 | `R1_rerun_08i_extract_ice_effect_modification_contrasts.R` | 8i | CSI quartiles read from the 8c output (Table S2) |
-| `R1_rerun_08j_extract_ice_effect_modification_difference_contrasts.R` | 8j | Q5-vs-Q1 contrast from the saved ICE Q1/Q5 models with both strata at the city primary-model CSI Q25/Q75 (8c output); adds p-value |
+| `R1_rerun_08j_extract_ice_effect_modification_difference_contrasts.R` | 8j | Q5-vs-Q1 contrast from the saved ICE Q1/Q5 models with both strata at the city primary-model CSI Q25/Q75 (8c output); adds p-value; writes `supp_table_ice_q1_q5.tex` |
 | `R1_rerun_08k_extract_manuscript_misc_counts.R` | 8k | Retained counts are `nobs()` of the saved full-range primary models; denominators from the data; population totals from ACS tract `popn` (`acs_ses.rds`) |
 | `R1_rerun_08l_inspect_table2_missingness.R` | 8l | — |
 
@@ -1383,6 +1383,7 @@ Each file is copied unchanged from `output/revision1/` to `rev1/figs/` or `rev1/
 | Supplementary Table S7 | `supp_table_zero_distance.tex` | `R1_22_distance_zero_audit.R` |
 | Supplementary Table S8 | `supp_table_spatial.tex` | `R1_30_spatial_basis_check.R` |
 | Supplementary Table S9 | `supp_table_landuse.tex` | `R1_10_dag_adjustment_sets.R` |
+| Supplementary Table S10 | `supp_table_ice_q1_q5.tex` | `R1_rerun_08j_extract_ice_effect_modification_difference_contrasts.R` |
 | Supplementary Figure S1 | `R1_09_csi_loadings.png` | `R1_09_csi_loadings.R` |
 | Supplementary Figure S2 | `R1_10_dag.png` | `R1_10_dag_adjustment_sets.R` |
 | Supplementary Figure S3 | `supp_map_ice_inc.png`, `supp_map_ice_q1_q5.png` | `R1_rerun_07d_generate_figure1_maps.R` |
